@@ -1,20 +1,19 @@
 workflows:
-  ios-cloud:
-    name: idk plus — Cloud Build (No Xcode needed)
+  ios-unsigned:
+    name: idk plus — Unsigned IPA
     max_build_duration: 60
     instance_type: mac_mini_m1
 
     environment:
-      ios_signing:
-        distribution_type: development
-        bundle_identifier: com.idkplus.store
       xcode: latest
       vars:
-        XCODE_SCHEME: idkPlus
         XCODE_PROJECT: idkPlus.xcodeproj
+        XCODE_SCHEME: idkPlus
+        APP_NAME: idkPlus
 
     triggering:
-      events: [push]
+      events:
+        - push
       branch_patterns:
         - pattern: main
           include: true
@@ -26,24 +25,65 @@ workflows:
             brew install xcodegen
           fi
 
+      - name: Ensure Info.plist keys (URL scheme + ATS)
+        script: |
+          PLIST="$CM_BUILD_DIR/Info.plist"
+          if [ -f "$PLIST" ]; then
+            /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$PLIST" 2>/dev/null || \
+            /usr/libexec/PlistBuddy -c "Set :NSAppTransportSecurity:NSAllowsArbitraryLoads true" "$PLIST" 2>/dev/null || true
+
+            /usr/libexec/PlistBuddy -c "Delete :CFBundleURLTypes" "$PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.idkplus.store" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string idkstore" "$PLIST"
+          fi
+
       - name: Generate Xcode project
         script: |
-          xcodegen generate
+          xcodegen generate --spec project.yml
           ls -la
 
-      - name: Set up code signing
+      - name: Build unsigned app
         script: |
-          xcode-project use-profiles
+          set -o pipefail
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$CM_BUILD_DIR/build/DerivedData" \
+            build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            | tee "$CM_BUILD_DIR/xcodebuild.log"
 
-      - name: Build IPA
+      - name: Package unsigned IPA
         script: |
-          xcode-project build-ipa \
-            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
-            --scheme "$XCODE_SCHEME"
+          set -e
+          APP_PATH=$(find "$CM_BUILD_DIR/build/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Found app: $APP_PATH"
+          if [ -z "$APP_PATH" ]; then
+            echo "❌ App bundle not found"
+            exit 1
+          fi
+
+          mkdir -p "$CM_BUILD_DIR/build/Payload"
+          rm -rf "$CM_BUILD_DIR/build/Payload/"*.app
+          cp -R "$APP_PATH" "$CM_BUILD_DIR/build/Payload/"
+
+          cd "$CM_BUILD_DIR/build"
+          zip -r -q "$CM_BUILD_DIR/idkPlus-unsigned.ipa" Payload
+          ls -lh "$CM_BUILD_DIR/idkPlus-unsigned.ipa"
 
     artifacts:
-      - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
+      - idkPlus-unsigned.ipa
+      - build/DerivedData/Build/Products/Release-iphoneos/*.app
+      - xcodebuild.log
 
     publishing:
       email:
