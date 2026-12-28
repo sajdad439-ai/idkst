@@ -39,7 +39,7 @@ struct StoreView: View {
             .searchable(text: $query, prompt: l10n.t("store.search"))
             .refreshable { await state.refreshApps() }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button { Task { await state.refreshApps() } } label: {
                         Image(systemName: "arrow.clockwise")
                     }

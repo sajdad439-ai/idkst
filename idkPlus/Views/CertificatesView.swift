@@ -26,7 +26,7 @@ struct CertificatesView: View {
             .background(Theme.bg)
             .navigationTitle(l10n.t("cert.title"))
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button { showImport = true } label: {
                         Image(systemName: "plus.circle.fill").foregroundColor(Theme.accent)
                     }
@@ -131,7 +131,7 @@ struct ImportCertificateView: View {
             .background(Theme.bg)
             .navigationTitle(l10n.t("cert.import_title"))
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button(l10n.t("common.cancel")) { dismiss() }
                 }
             }
@@ -239,7 +239,7 @@ struct CertificateDetailView: View {
             .background(Theme.bg)
             .navigationTitle(certificate.name)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button(l10n.t("common.close")) { dismiss() } }
+                ToolbarItem(placement: .navigationBarLeading) { Button(l10n.t("common.close")) { dismiss() } }
             }
             .fileImporter(isPresented: $showPicker, allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .data]) { result in
                 if case .success(let url) = result { sign(ipaURL: url) }

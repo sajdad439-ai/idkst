@@ -65,7 +65,7 @@ struct UDIDEntryView: View {
                     .font(.system(.footnote, design: .monospaced))
                     .padding(12).background(Theme.bg).foregroundColor(.white).cornerRadius(10)
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(borderColor, lineWidth: 1))
-                    .onChange(of: manual) { _, _ in showHint = true }
+                    .onChange(of: manual) { _ in showHint = true }
                 Button {
                     if let s = UIPasteboard.general.string { manual = s; showHint = true }
                 } label: {
