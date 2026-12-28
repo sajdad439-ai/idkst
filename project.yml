@@ -1,0 +1,46 @@
+name: idkPlus
+options:
+  bundleIdPrefix: com.idkplus
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: 5.9
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_BITCODE: NO
+
+targets:
+  idkPlus:
+    type: application
+    platform: iOS
+    sources:
+      - path: idkPlus
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.idkplus.store
+        INFOPLIST_KEY_CFBundleDisplayName: idk plus
+        INFOPLIST_KEY_LSRequiresIPhoneOS: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: YES
+    info:
+      path: idkPlus/Info.plist
+      properties:
+        CFBundleDisplayName: idk plus
+        CFBundleIdentifier: com.idkplus.store
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.idkplus.store
+            CFBundleURLSchemes:
+              - idkstore
